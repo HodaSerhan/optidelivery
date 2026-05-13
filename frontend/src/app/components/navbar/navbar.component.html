@@ -1,0 +1,105 @@
+<nav class="navbar">
+  <div class="navbar-container">
+
+    <!-- Brand -->
+    <a [routerLink]="dashboardRoute" class="navbar-brand">
+      <span class="brand-icon">🚚</span>
+      <span class="brand-name">OptiDelivery</span>
+      <span class="role-badge" [class.manager]="authService.isManager()" [class.courier]="authService.isCourier()">
+        {{ authService.isManager() ? 'Manager' : 'Courier' }}
+      </span>
+    </a>
+
+    <!-- Manager Nav Links -->
+    <div class="nav-links" *ngIf="authService.isManager()">
+      <a routerLink="/manager/dashboard" routerLinkActive="active">
+        📊 Dashboard
+      </a>
+      <a routerLink="/manager/orders" routerLinkActive="active">
+        📦 Orders
+      </a>
+      <a routerLink="/manager/couriers" routerLinkActive="active">
+        🏍️ Couriers
+      </a>
+      <a routerLink="/manager/customers" routerLinkActive="active">
+        👥 Customers
+      </a>
+    </div>
+
+    <!-- Courier Nav Links -->
+    <div class="nav-links" *ngIf="authService.isCourier()">
+      <a routerLink="/courier/my-orders" routerLinkActive="active">
+        📦 My Orders
+      </a>
+    </div>
+
+    <!-- Right Actions -->
+    <div class="nav-actions">
+
+      <!-- Notifications Bell -->
+      <div class="notification-wrapper" (clickOutside)="showNotifications = false">
+        <button class="btn-icon" (click)="toggleNotifications()" title="Notifications">
+          🔔
+          <span class="badge" *ngIf="unreadCount > 0">{{ unreadCount > 99 ? '99+' : unreadCount }}</span>
+        </button>
+
+        <!-- Notifications Dropdown -->
+        <div class="notifications-panel" *ngIf="showNotifications">
+          <div class="panel-header">
+            <h3>Notifications</h3>
+            <button class="btn-text" (click)="markAllRead()" *ngIf="unreadCount > 0">
+              Mark all read
+            </button>
+          </div>
+          <div class="notifications-list">
+            <div
+              *ngFor="let notif of notifications"
+              class="notification-item"
+              [class.unread]="!notif.is_read"
+            >
+              <div class="notif-icon">
+                {{ notif.type === 'status_update' ? '📋' :
+                   notif.type === 'new_order' ? '🆕' : '📢' }}
+              </div>
+              <div class="notif-body">
+                <p class="notif-title">{{ notif.title }}</p>
+                <p class="notif-message">{{ notif.message }}</p>
+                <span class="notif-time">{{ notif.created_at | date:'short' }}</span>
+              </div>
+              <button
+                class="btn-mark-read"
+                *ngIf="!notif.is_read"
+                (click)="markAsRead(notif.id, $event)"
+                title="Mark as read"
+              >✓</button>
+            </div>
+            <div class="empty-state" *ngIf="notifications.length === 0">
+              <p>No notifications</p>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- User Menu -->
+      <div class="user-menu-wrapper">
+        <button class="user-btn" (click)="toggleUserMenu()">
+          <span class="avatar">{{ currentUser?.full_name?.charAt(0)?.toUpperCase() }}</span>
+          <span class="user-name">{{ currentUser?.full_name }}</span>
+          <span class="chevron">▼</span>
+        </button>
+
+        <div class="user-dropdown" *ngIf="showUserMenu">
+          <div class="user-info">
+            <p class="name">{{ currentUser?.full_name }}</p>
+            <p class="email">{{ currentUser?.email }}</p>
+          </div>
+          <hr />
+          <button class="dropdown-item danger" (click)="logout()">
+            🚪 Sign Out
+          </button>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</nav>

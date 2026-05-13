@@ -1,0 +1,161 @@
+<div class="orders-page">
+  <div class="page-header">
+    <div>
+      <h1>📦 Orders Management</h1>
+      <p class="subtitle">Total: {{ totalOrders }} orders</p>
+    </div>
+    <button class="btn-primary" (click)="showCreateForm = !showCreateForm">
+      {{ showCreateForm ? '✕ Cancel' : '+ New Order' }}
+    </button>
+  </div>
+
+  <!-- Alerts -->
+  <div class="alert success" *ngIf="successMsg">{{ successMsg }}</div>
+  <div class="alert error" *ngIf="errorMsg">⚠️ {{ errorMsg }}</div>
+
+  <!-- Create Order Form -->
+  <div class="form-card" *ngIf="showCreateForm">
+    <h2>📝 Create New Order</h2>
+    <form [formGroup]="orderForm" (ngSubmit)="createOrder()">
+      <div class="form-grid">
+
+        <div class="form-group">
+          <label>Customer *</label>
+          <select formControlName="customer_id">
+            <option value="">-- Select Customer --</option>
+            <option *ngFor="let c of customers" [value]="c.id">{{ c.name }} ({{ c.phone }})</option>
+          </select>
+          <span class="err" *ngIf="orderForm.get('customer_id')?.invalid && orderForm.get('customer_id')?.touched">
+            Customer is required.
+          </span>
+        </div>
+
+        <div class="form-group">
+          <label>Assign Courier</label>
+          <select formControlName="courier_id">
+            <option value="">-- Unassigned --</option>
+            <option *ngFor="let c of couriers" [value]="c.id">{{ c.full_name }}</option>
+          </select>
+        </div>
+
+        <div class="form-group">
+          <label>Weight (kg) *</label>
+          <input type="number" formControlName="weight" placeholder="0.0" step="0.1" min="0.1" />
+          <span class="err" *ngIf="orderForm.get('weight')?.invalid && orderForm.get('weight')?.touched">
+            Valid weight required.
+          </span>
+        </div>
+
+        <div class="form-group">
+          <label>Priority</label>
+          <select formControlName="priority">
+            <option value="low">Low</option>
+            <option value="normal">Normal</option>
+            <option value="high">High</option>
+            <option value="urgent">Urgent</option>
+          </select>
+        </div>
+
+        <div class="form-group full">
+          <label>Pickup Address *</label>
+          <input type="text" formControlName="pickup_address" placeholder="Enter pickup address" />
+          <span class="err" *ngIf="orderForm.get('pickup_address')?.invalid && orderForm.get('pickup_address')?.touched">
+            Pickup address is required.
+          </span>
+        </div>
+
+        <div class="form-group full">
+          <label>Delivery Address *</label>
+          <input type="text" formControlName="delivery_address" placeholder="Enter delivery address" />
+          <span class="err" *ngIf="orderForm.get('delivery_address')?.invalid && orderForm.get('delivery_address')?.touched">
+            Delivery address is required.
+          </span>
+        </div>
+
+        <div class="form-group">
+          <label>Time Window Start</label>
+          <input type="time" formControlName="time_window_start" />
+        </div>
+
+        <div class="form-group">
+          <label>Time Window End</label>
+          <input type="time" formControlName="time_window_end" />
+        </div>
+
+        <div class="form-group full">
+          <label>Description</label>
+          <input type="text" formControlName="description" placeholder="Package description..." />
+        </div>
+
+        <div class="form-group full">
+          <label>Notes</label>
+          <textarea formControlName="notes" placeholder="Special instructions..." rows="2"></textarea>
+        </div>
+      </div>
+
+      <div class="form-actions">
+        <button type="button" class="btn-secondary" (click)="showCreateForm = false">Cancel</button>
+        <button type="submit" class="btn-primary" [disabled]="isCreating">
+          {{ isCreating ? 'Creating...' : '✓ Create Order' }}
+        </button>
+      </div>
+    </form>
+  </div>
+
+  <!-- Filter Bar -->
+  <div class="filter-bar">
+    <button class="filter-btn" [class.active]="filterStatus === ''"
+      (click)="filterStatus = ''; currentPage = 1; loadOrders()">All</button>
+    <button class="filter-btn" *ngFor="let s of statuses" [class.active]="filterStatus === s"
+      (click)="filterStatus = s; currentPage = 1; loadOrders()">
+      {{ s | titlecase }}
+    </button>
+  </div>
+
+  <!-- Orders Table -->
+  <div class="table-card">
+    <div class="loading-state" *ngIf="isLoading">
+      <div class="spinner"></div>
+    </div>
+
+    <table class="data-table" *ngIf="!isLoading">
+      <thead>
+        <tr>
+          <th>Order #</th>
+          <th>Customer</th>
+          <th>Courier</th>
+          <th>Delivery Address</th>
+          <th>Weight</th>
+          <th>Priority</th>
+          <th>Status</th>
+          <th>Date</th>
+          <th>Actions</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr *ngFor="let order of orders">
+          <td><strong>{{ order.order_number }}</strong></td>
+          <td>{{ order.customer_name || '—' }}</td>
+          <td>{{ order.courier_name || 'Unassigned' }}</td>
+          <td class="address-cell">{{ order.delivery_address }}</td>
+          <td>{{ order.weight }} kg</td>
+          <td>
+            <span class="priority-badge" [class]="order.priority">{{ order.priority }}</span>
+          </td>
+          <td>
+            <span class="status-chip" [class]="order.status">
+              {{ order.status | titlecase }}
+            </span>
+          </td>
+          <td>{{ order.created_at | date:'MMM d, y' }}</td>
+          <td>
+            <button class="btn-icon-delete" (click)="deleteOrder(order.id, $event)" title="Delete">🗑️</button>
+          </td>
+        </tr>
+        <tr *ngIf="orders.length === 0">
+          <td colspan="9" class="empty-row">No orders found</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+</div>

@@ -1,0 +1,343 @@
+.navbar {
+  background: linear-gradient(135deg, #1a237e, #1565c0);
+  box-shadow: 0 2px 12px rgba(0, 0, 0, 0.2);
+  position: sticky;
+  top: 0;
+  z-index: 1000;
+  height: 64px;
+}
+
+.navbar-container {
+  max-width: 1400px;
+  margin: 0 auto;
+  height: 100%;
+  display: flex;
+  align-items: center;
+  gap: 24px;
+  padding: 0 24px;
+}
+
+// ============ BRAND ============
+.navbar-brand {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  text-decoration: none;
+  flex-shrink: 0;
+
+  .brand-icon { font-size: 24px; }
+
+  .brand-name {
+    font-size: 20px;
+    font-weight: 700;
+    color: white;
+    letter-spacing: 0.5px;
+  }
+
+  .role-badge {
+    font-size: 11px;
+    font-weight: 600;
+    padding: 2px 10px;
+    border-radius: 20px;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+
+    &.manager {
+      background: #ffd54f;
+      color: #1a237e;
+    }
+    &.courier {
+      background: #69f0ae;
+      color: #1b5e20;
+    }
+  }
+}
+
+// ============ NAV LINKS ============
+.nav-links {
+  display: flex;
+  gap: 4px;
+  flex: 1;
+
+  a {
+    color: rgba(255,255,255,0.8);
+    text-decoration: none;
+    padding: 8px 16px;
+    border-radius: 8px;
+    font-size: 14px;
+    font-weight: 500;
+    transition: all 0.2s;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+
+    &:hover {
+      background: rgba(255,255,255,0.15);
+      color: white;
+    }
+
+    &.active {
+      background: rgba(255,255,255,0.2);
+      color: white;
+      font-weight: 600;
+    }
+  }
+}
+
+// ============ RIGHT ACTIONS ============
+.nav-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-left: auto;
+}
+
+// ============ NOTIFICATIONS ============
+.notification-wrapper {
+  position: relative;
+}
+
+.btn-icon {
+  position: relative;
+  background: rgba(255,255,255,0.15);
+  border: none;
+  border-radius: 10px;
+  padding: 10px 12px;
+  cursor: pointer;
+  font-size: 18px;
+  color: white;
+  transition: background 0.2s;
+
+  &:hover { background: rgba(255,255,255,0.25); }
+
+  .badge {
+    position: absolute;
+    top: 4px;
+    right: 4px;
+    background: #f44336;
+    color: white;
+    font-size: 10px;
+    font-weight: 700;
+    padding: 1px 5px;
+    border-radius: 10px;
+    min-width: 16px;
+    text-align: center;
+    line-height: 14px;
+  }
+}
+
+.notifications-panel {
+  position: absolute;
+  right: 0;
+  top: calc(100% + 8px);
+  width: 360px;
+  background: white;
+  border-radius: 16px;
+  box-shadow: 0 20px 60px rgba(0,0,0,0.15);
+  overflow: hidden;
+  animation: fadeIn 0.2s ease;
+
+  @keyframes fadeIn {
+    from { opacity: 0; transform: translateY(-8px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+}
+
+.panel-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 16px 20px 12px;
+  border-bottom: 1px solid #f0f0f0;
+
+  h3 {
+    margin: 0;
+    font-size: 15px;
+    font-weight: 700;
+    color: #1a237e;
+  }
+
+  .btn-text {
+    background: none;
+    border: none;
+    color: #1565c0;
+    font-size: 12px;
+    cursor: pointer;
+    font-weight: 500;
+    padding: 4px 8px;
+    border-radius: 6px;
+
+    &:hover { background: #e3f2fd; }
+  }
+}
+
+.notifications-list {
+  max-height: 360px;
+  overflow-y: auto;
+}
+
+.notification-item {
+  display: flex;
+  gap: 12px;
+  padding: 12px 20px;
+  border-bottom: 1px solid #f8f8f8;
+  transition: background 0.15s;
+
+  &:hover { background: #fafafa; }
+
+  &.unread {
+    background: #e8f4fd;
+    &:hover { background: #daeefb; }
+  }
+
+  .notif-icon {
+    font-size: 20px;
+    flex-shrink: 0;
+    margin-top: 2px;
+  }
+
+  .notif-body {
+    flex: 1;
+    min-width: 0;
+
+    .notif-title {
+      font-size: 13px;
+      font-weight: 600;
+      color: #263238;
+      margin: 0 0 3px;
+    }
+
+    .notif-message {
+      font-size: 12px;
+      color: #607d8b;
+      margin: 0 0 4px;
+      line-height: 1.4;
+    }
+
+    .notif-time {
+      font-size: 11px;
+      color: #b0bec5;
+    }
+  }
+
+  .btn-mark-read {
+    background: #e3f2fd;
+    border: none;
+    border-radius: 50%;
+    width: 24px;
+    height: 24px;
+    cursor: pointer;
+    font-size: 12px;
+    color: #1565c0;
+    flex-shrink: 0;
+    align-self: center;
+
+    &:hover { background: #bbdefb; }
+  }
+}
+
+.empty-state {
+  padding: 24px;
+  text-align: center;
+  color: #b0bec5;
+  font-size: 14px;
+}
+
+// ============ USER MENU ============
+.user-menu-wrapper {
+  position: relative;
+}
+
+.user-btn {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  background: rgba(255,255,255,0.15);
+  border: none;
+  border-radius: 10px;
+  padding: 8px 14px;
+  cursor: pointer;
+  transition: background 0.2s;
+
+  &:hover { background: rgba(255,255,255,0.25); }
+
+  .avatar {
+    width: 30px;
+    height: 30px;
+    background: rgba(255,255,255,0.3);
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 14px;
+    font-weight: 700;
+    color: white;
+  }
+
+  .user-name {
+    font-size: 14px;
+    color: white;
+    font-weight: 500;
+  }
+
+  .chevron {
+    font-size: 8px;
+    color: rgba(255,255,255,0.7);
+  }
+}
+
+.user-dropdown {
+  position: absolute;
+  right: 0;
+  top: calc(100% + 8px);
+  width: 220px;
+  background: white;
+  border-radius: 12px;
+  box-shadow: 0 20px 60px rgba(0,0,0,0.15);
+  overflow: hidden;
+  animation: fadeIn 0.2s ease;
+
+  .user-info {
+    padding: 16px;
+
+    .name {
+      font-weight: 600;
+      color: #263238;
+      margin: 0 0 4px;
+      font-size: 14px;
+    }
+
+    .email {
+      color: #78909c;
+      font-size: 12px;
+      margin: 0;
+    }
+  }
+
+  hr {
+    border: none;
+    border-top: 1px solid #f0f0f0;
+    margin: 0;
+  }
+
+  .dropdown-item {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    width: 100%;
+    padding: 12px 16px;
+    background: none;
+    border: none;
+    font-size: 14px;
+    cursor: pointer;
+    color: #37474f;
+    transition: background 0.15s;
+
+    &:hover { background: #f5f5f5; }
+
+    &.danger {
+      color: #f44336;
+      &:hover { background: #ffebee; }
+    }
+  }
+}

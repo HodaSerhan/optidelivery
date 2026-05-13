@@ -1,0 +1,113 @@
+<div class="dashboard-page">
+  <div class="page-header">
+    <h1>📊 Dashboard</h1>
+    <p class="subtitle">Overview of all delivery operations</p>
+  </div>
+
+  <!-- Stats Cards -->
+  <div class="stats-grid" *ngIf="!isLoadingStats && stats">
+    <div class="stat-card blue">
+      <div class="stat-icon">📦</div>
+      <div class="stat-body">
+        <span class="stat-value">{{ stats.todayOrders }}</span>
+        <span class="stat-label">Orders Today</span>
+      </div>
+    </div>
+
+    <div class="stat-card green">
+      <div class="stat-icon">✅</div>
+      <div class="stat-body">
+        <span class="stat-value">{{ stats.deliveredToday }}</span>
+        <span class="stat-label">Delivered Today</span>
+      </div>
+    </div>
+
+    <div class="stat-card orange">
+      <div class="stat-icon">🏍️</div>
+      <div class="stat-body">
+        <span class="stat-value">{{ stats.activeCouriers }}</span>
+        <span class="stat-label">Active Couriers</span>
+      </div>
+    </div>
+
+    <div class="stat-card purple">
+      <div class="stat-icon">⏳</div>
+      <div class="stat-body">
+        <span class="stat-value">{{ getStatusCount('pending') }}</span>
+        <span class="stat-label">Pending Orders</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- Loading skeleton -->
+  <div class="stats-grid" *ngIf="isLoadingStats">
+    <div class="stat-card skeleton" *ngFor="let i of [1,2,3,4]"></div>
+  </div>
+
+  <!-- Status Breakdown -->
+  <div class="section-card" *ngIf="!isLoadingStats && stats">
+    <h2 class="section-title">Orders by Status</h2>
+    <div class="status-breakdown">
+      <div class="status-bar-item" *ngFor="let item of stats.statusCounts">
+        <div class="status-label">
+          <span class="dot" [style.background]="getStatusColor(item.status)"></span>
+          {{ item.status | titlecase }}
+        </div>
+        <div class="bar-track">
+          <div
+            class="bar-fill"
+            [style.background]="getStatusColor(item.status)"
+            [style.width.%]="(item.count / stats.todayOrders) * 100 || 10"
+          ></div>
+        </div>
+        <span class="count-badge">{{ item.count }}</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- Recent Orders Table -->
+  <div class="section-card">
+    <div class="section-header">
+      <h2 class="section-title">Recent Orders</h2>
+      <a routerLink="/manager/orders" class="btn-link">View All →</a>
+    </div>
+
+    <div class="table-wrapper" *ngIf="!isLoadingOrders">
+      <table class="data-table">
+        <thead>
+          <tr>
+            <th>Order #</th>
+            <th>Customer</th>
+            <th>Courier</th>
+            <th>Priority</th>
+            <th>Status</th>
+            <th>Created</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr *ngFor="let order of recentOrders">
+            <td><strong>{{ order.order_number }}</strong></td>
+            <td>{{ order.customer_name || '—' }}</td>
+            <td>{{ order.courier_name || 'Unassigned' }}</td>
+            <td>
+              <span class="priority-badge" [class]="order.priority">
+                {{ order.priority }}
+              </span>
+            </td>
+            <td>
+              <span class="status-chip" [class]="order.status">
+                {{ order.status | titlecase }}
+              </span>
+            </td>
+            <td>{{ order.created_at | date:'MMM d, h:mm a' }}</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="loading-state" *ngIf="isLoadingOrders">
+      <div class="spinner-large"></div>
+      <p>Loading orders...</p>
+    </div>
+  </div>
+</div>

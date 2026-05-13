@@ -1,0 +1,196 @@
+<div class="courier-page">
+  <div class="page-header">
+    <h1>📦 My Orders</h1>
+    <p class="subtitle">Manage your assigned deliveries</p>
+  </div>
+
+  <!-- Alerts -->
+  <div class="alert success" *ngIf="successMessage">{{ successMessage }}</div>
+  <div class="alert error" *ngIf="errorMessage">⚠️ {{ errorMessage }}</div>
+
+  <!-- Filter Bar -->
+  <div class="filter-bar">
+    <button
+      class="filter-btn"
+      [class.active]="filterStatus === ''"
+      (click)="filterStatus = ''; applyFilter()"
+    >All</button>
+    <button
+      class="filter-btn"
+      [class.active]="filterStatus === 'assigned'"
+      (click)="filterStatus = 'assigned'; applyFilter()"
+    >📋 Assigned</button>
+    <button
+      class="filter-btn"
+      [class.active]="filterStatus === 'in_transit'"
+      (click)="filterStatus = 'in_transit'; applyFilter()"
+    >🚗 In Transit</button>
+    <button
+      class="filter-btn"
+      [class.active]="filterStatus === 'delivered'"
+      (click)="filterStatus = 'delivered'; applyFilter()"
+    >✅ Delivered</button>
+  </div>
+
+  <!-- Loading -->
+  <div class="loading-state" *ngIf="isLoading">
+    <div class="spinner"></div>
+    <p>Loading your orders...</p>
+  </div>
+
+  <!-- Orders Grid -->
+  <div class="orders-grid" *ngIf="!isLoading">
+    <div
+      class="order-card"
+      *ngFor="let order of filteredOrders"
+      (click)="openOrder(order)"
+    >
+      <div class="card-header">
+        <span class="order-number">#{{ order.order_number }}</span>
+        <span class="status-chip" [class]="order.status">
+          {{ getStatusIcon(order.status) }} {{ order.status | titlecase }}
+        </span>
+      </div>
+
+      <div class="card-body">
+        <div class="info-row">
+          <span class="info-icon">👤</span>
+          <span>{{ order.customer_name }}</span>
+        </div>
+        <div class="info-row">
+          <span class="info-icon">📍</span>
+          <span class="address">{{ order.delivery_address }}</span>
+        </div>
+        <div class="info-row">
+          <span class="info-icon">⚖️</span>
+          <span>{{ order.weight }} kg</span>
+        </div>
+        <div class="info-row" *ngIf="order.time_window_start">
+          <span class="info-icon">🕐</span>
+          <span>{{ order.time_window_start }} - {{ order.time_window_end }}</span>
+        </div>
+      </div>
+
+      <div class="card-footer">
+        <span class="priority-badge" [class]="order.priority">{{ order.priority }}</span>
+        <span class="date">{{ order.created_at | date:'MMM d' }}</span>
+      </div>
+    </div>
+
+    <div class="empty-state" *ngIf="filteredOrders.length === 0">
+      <p>📭 No orders found</p>
+      <span>No orders match the selected filter</span>
+    </div>
+  </div>
+
+  <!-- Order Detail Modal -->
+  <div class="modal-overlay" *ngIf="selectedOrder" (click)="closeOrder()">
+    <div class="modal-panel" (click)="$event.stopPropagation()">
+      <div class="modal-header">
+        <div>
+          <h2>Order {{ selectedOrder.order_number }}</h2>
+          <span class="status-chip lg" [class]="selectedOrder.status">
+            {{ getStatusIcon(selectedOrder.status) }} {{ selectedOrder.status | titlecase }}
+          </span>
+        </div>
+        <button class="btn-close" (click)="closeOrder()">✕</button>
+      </div>
+
+      <div class="modal-body">
+        <!-- Customer Info -->
+        <div class="detail-section">
+          <h3>👤 Customer</h3>
+          <p>{{ selectedOrder.customer_name }}</p>
+          <p>📞 {{ selectedOrder.customer_phone }}</p>
+        </div>
+
+        <!-- Addresses -->
+        <div class="detail-section">
+          <h3>📍 Addresses</h3>
+          <div class="address-row">
+            <span class="label">Pickup:</span>
+            <span>{{ selectedOrder.pickup_address }}</span>
+          </div>
+          <div class="address-row">
+            <span class="label">Delivery:</span>
+            <span>{{ selectedOrder.delivery_address }}</span>
+          </div>
+        </div>
+
+        <!-- Order Info -->
+        <div class="detail-section">
+          <h3>📋 Details</h3>
+          <div class="detail-grid">
+            <div><span class="label">Weight:</span> {{ selectedOrder.weight }} kg</div>
+            <div><span class="label">Priority:</span>
+              <span class="priority-badge" [class]="selectedOrder.priority">{{ selectedOrder.priority }}</span>
+            </div>
+            <div *ngIf="selectedOrder.time_window_start">
+              <span class="label">Time Window:</span>
+              {{ selectedOrder.time_window_start }} - {{ selectedOrder.time_window_end }}
+            </div>
+          </div>
+          <p *ngIf="selectedOrder.notes" class="notes">📝 {{ selectedOrder.notes }}</p>
+        </div>
+
+        <!-- Status History -->
+        <div class="detail-section" *ngIf="selectedOrder.history?.length">
+          <h3>📜 Status History</h3>
+          <div class="history-list">
+            <div class="history-item" *ngFor="let h of selectedOrder.history">
+              <div class="history-dot"></div>
+              <div class="history-body">
+                <p>
+                  <strong>{{ h.new_status | titlecase }}</strong>
+                  <span *ngIf="h.old_status"> (from {{ h.old_status }})</span>
+                </p>
+                <p class="history-meta">By {{ h.changed_by_name }} · {{ h.changed_at | date:'MMM d, h:mm a' }}</p>
+                <p class="history-note" *ngIf="h.note">{{ h.note }}</p>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Update Status Actions -->
+        <div class="update-section" *ngIf="canUpdateStatus(selectedOrder.status)">
+          <h3>🔄 Update Status</h3>
+          <div class="action-buttons">
+            <button
+              *ngFor="let s of availableStatuses"
+              class="btn-status"
+              [class]="s.value"
+              (click)="openUpdateModal(s.value)"
+            >
+              {{ s.icon }} {{ s.label }}
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Confirm Update Modal -->
+  <div class="modal-overlay confirm" *ngIf="showUpdateModal" (click)="closeUpdateModal()">
+    <div class="confirm-modal" (click)="$event.stopPropagation()">
+      <h3>Confirm Status Update</h3>
+      <p>Change status to <strong>{{ pendingStatus | titlecase }}</strong>?</p>
+
+      <div class="note-field">
+        <label>Note (optional)</label>
+        <textarea
+          [(ngModel)]="updateNote"
+          placeholder="Add a note about this update..."
+          rows="3"
+        ></textarea>
+      </div>
+
+      <div class="confirm-actions">
+        <button class="btn-cancel" (click)="closeUpdateModal()">Cancel</button>
+        <button class="btn-confirm" (click)="confirmStatusUpdate()" [disabled]="isUpdating">
+          <span *ngIf="!isUpdating">✓ Confirm Update</span>
+          <span *ngIf="isUpdating">Updating...</span>
+        </button>
+      </div>
+    </div>
+  </div>
+</div>

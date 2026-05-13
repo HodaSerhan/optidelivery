@@ -1,0 +1,83 @@
+<div class="page">
+  <div class="page-header">
+    <div>
+      <h1>🏍️ Couriers Management</h1>
+      <p class="subtitle">Manage your delivery team</p>
+    </div>
+    <button class="btn-primary" (click)="showForm = !showForm">
+      {{ showForm ? '✕ Cancel' : '+ Add Courier' }}
+    </button>
+  </div>
+
+  <div class="alert success" *ngIf="successMsg">{{ successMsg }}</div>
+  <div class="alert error" *ngIf="errorMsg">⚠️ {{ errorMsg }}</div>
+
+  <!-- Create Form -->
+  <div class="form-card" *ngIf="showForm">
+    <h2>👤 Add New Courier</h2>
+    <form [formGroup]="courierForm" (ngSubmit)="createCourier()">
+      <div class="form-grid">
+        <div class="form-group">
+          <label>Full Name *</label>
+          <input type="text" formControlName="full_name" placeholder="Courier name" />
+        </div>
+        <div class="form-group">
+          <label>Email *</label>
+          <input type="email" formControlName="email" placeholder="email@example.com" />
+        </div>
+        <div class="form-group">
+          <label>Password *</label>
+          <input type="password" formControlName="password" placeholder="Min 6 characters" />
+        </div>
+        <div class="form-group">
+          <label>Phone</label>
+          <input type="tel" formControlName="phone" placeholder="050-0000000" />
+        </div>
+      </div>
+      <div class="form-actions">
+        <button type="button" class="btn-secondary" (click)="showForm = false">Cancel</button>
+        <button type="submit" class="btn-primary" [disabled]="isCreating">
+          {{ isCreating ? 'Creating...' : '✓ Add Courier' }}
+        </button>
+      </div>
+    </form>
+  </div>
+
+  <!-- Couriers Table -->
+  <div class="table-card">
+    <div class="loading-state" *ngIf="isLoading"><div class="spinner"></div></div>
+
+    <table class="data-table" *ngIf="!isLoading">
+      <thead>
+        <tr>
+          <th>Name</th>
+          <th>Email</th>
+          <th>Phone</th>
+          <th>Active Orders</th>
+          <th>Actions</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr *ngFor="let courier of couriers">
+          <td>
+            <div class="courier-name">
+              <div class="avatar-sm">{{ courier.full_name?.charAt(0) }}</div>
+              {{ courier.full_name }}
+            </div>
+          </td>
+          <td>{{ courier.email }}</td>
+          <td>{{ courier.phone || '—' }}</td>
+          <td>
+            <span class="count-badge">{{ courier.active_orders || 0 }}</span>
+          </td>
+          <td>
+            <button class="btn-icon-delete" (click)="deactivateCourier(courier.id)">🚫</button>
+          </td>
+        </tr>
+        <tr *ngIf="couriers.length === 0">
+          <td colspan="5" class="empty-row">No couriers found</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+</div>
